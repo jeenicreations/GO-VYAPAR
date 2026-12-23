@@ -34,6 +34,11 @@ import {
 } from '@govyapar/shared';
 
 const STORAGE_KEY = 'govyapar_standalone_db_v1';
+const AUTH_SESSION_KEY = 'govyapar_standalone_auth_v1';
+
+// Dedicated synthetic demo credentials (NOT any real personal email/password).
+export const DEMO_LOGIN_EMAIL = 'demo@govyapar.local';
+export const DEMO_LOGIN_PASSWORD = 'GoVyapar@123';
 
 interface StandaloneDb {
   org: Organization;
@@ -251,22 +256,39 @@ function computeSalaryBundle(db: StandaloneDb, empId: string, month: string) {
 function defaultSession() {
   const today = todayIso();
   return {
-    token: 'local-no-auth',
-    userId: 'local-workspace',
+    token: 'demo-session-token',
+    userId: 'demo-user',
     orgId: 'govyapar-main',
     employeeId: '',
     role: 'admin' as Role,
-    fullName: 'GoVyapar',
-    email: '',
+    fullName: 'GoVyapar Admin',
+    email: DEMO_LOGIN_EMAIL,
     phone: '',
-    designation: '',
+    designation: 'Demo Workspace',
     expiresAt: '2099-12-31T23:59:59.000Z',
     payrollGrant: true,
     exportGrant: true,
-    noAuth: true,
+    noAuth: false,
     defaultDate: today,
     defaultMonth: today.slice(0, 7),
   };
+}
+
+function isAuthedLocally(): boolean {
+  try {
+    return localStorage.getItem(AUTH_SESSION_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function setAuthedLocally(val: boolean): void {
+  try {
+    if (val) localStorage.setItem(AUTH_SESSION_KEY, 'true');
+    else localStorage.removeItem(AUTH_SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export async function handleLocalApi<T = unknown>(rawPath: string, options: RequestInit = {}): Promise<T> {
@@ -284,10 +306,27 @@ export async function handleLocalApi<T = unknown>(rawPath: string, options: Requ
     return { ok: true, brand: 'GoVyapar', demoMode: false, noAuth: true, standalone: true, date: today } as T;
   }
 
-  if (pathname === '/api/auth/me' || pathname === '/api/auth/login') {
+  if (pathname === '/api/auth/me') {
+    if (!isAuthedLocally()) {
+      throw new Error('Authentication required.');
+    }
     return defaultSession() as T;
   }
+  if (pathname === '/api/auth/login') {
+    if (body.demoRole) {
+      setAuthedLocally(true);
+      return defaultSession() as T;
+    }
+    const id = String(body.identifier || body.email || '').trim().toLowerCase();
+    const pw = String(body.password || '');
+    if (id === DEMO_LOGIN_EMAIL && pw === DEMO_LOGIN_PASSWORD) {
+      setAuthedLocally(true);
+      return defaultSession() as T;
+    }
+    throw new Error('Invalid email or password.');
+  }
   if (pathname === '/api/auth/logout') {
+    setAuthedLocally(false);
     return { ok: true } as T;
   }
 

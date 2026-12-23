@@ -152,7 +152,7 @@ export function App() {
       setSession(s);
       setDrillBucket(null);
       setSelectedEmp(null);
-      setShowPersonal(s.role === 'employee');
+      setShowPersonal(s.role === 'employee' && Boolean(s.employeeId));
       setTab('staff');
     } catch (err) {
       setLoginErr(err instanceof Error ? err.message : 'Sign-in failed');
@@ -196,22 +196,24 @@ export function App() {
             {loginErr && <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: 10, borderRadius: 10, fontSize: 12.5 }}>{loginErr}</div>}
             <div>
               <label className="field-label">Email or Phone</label>
-              <input className="input" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
+              <input className="input" placeholder="demo@govyapar.local" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
             </div>
             <div>
               <label className="field-label">Password</label>
-              <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <input className="input" type="password" placeholder="Enter password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <button className="btn btn-primary" onClick={() => handleLogin()}>Sign In to GoVyapar</button>
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ fontSize: 11.5, fontWeight: 700, color: '#5C6B82', textTransform: 'uppercase' }}>
-              Local Demo Logins (Disabled in Production)
+              Demo Login Credentials
             </div>
-            <button className="btn btn-dark" onClick={() => handleLogin('admin')}>Demo Admin (Full Access)</button>
-            <button className="btn btn-soft" onClick={() => handleLogin('manager')}>Demo Manager (Meera Iyer)</button>
-            <button className="btn btn-outline" onClick={() => handleLogin('employee')}>Demo Employee (Ravi Kumar)</button>
+            <div style={{ fontSize: 12.5, background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 10, padding: '8px 10px', lineHeight: 1.6 }}>
+              <div><strong>Email:</strong> <code>demo@govyapar.local</code></div>
+              <div><strong>Password:</strong> <code>GoVyapar@123</code></div>
+            </div>
+            <button className="btn btn-dark" onClick={() => handleLogin('admin')}>One-Tap Demo Login</button>
           </div>
         </div>
       </div>

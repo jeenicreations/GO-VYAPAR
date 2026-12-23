@@ -174,7 +174,7 @@ export function WebApp({ onSwitchMobile }: { onSwitchMobile?: () => void } = {})
           {!session.noAuth && (
             <>
               <span>{session.fullName}</span>
-              <button className="w-btn" style={{ height: 30, fontSize: 11.5 }} onClick={() => { setWebToken(null); setSession(null); }}>Sign out</button>
+              <button className="w-btn" style={{ height: 30, fontSize: 11.5 }} onClick={async () => { try { await webApi('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ } setWebToken(null); setSession(null); }}>Sign out</button>
             </>
           )}
         </div>
