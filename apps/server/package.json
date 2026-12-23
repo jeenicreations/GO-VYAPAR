@@ -1,0 +1,10 @@
+{
+  "name": "@govyapar/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --experimental-strip-types src/index.ts",
+    "seed": "node --experimental-strip-types src/seed-cli.ts"
+  }
+}

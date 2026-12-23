@@ -1,0 +1,17 @@
+{
+  "name": "GoVyapar",
+  "short_name": "GoVyapar",
+  "description": "Mobile-first attendance, payroll and employee management website",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F3FC",
+  "theme_color": "#2264EC",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

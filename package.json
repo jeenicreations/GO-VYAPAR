@@ -1,0 +1,40 @@
+{
+  "name": "govyapar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GoVyapar — independent mobile attendance, payroll and employee management platform",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:server": "node --experimental-strip-types apps/server/src/index.ts",
+    "dev:mobile": "npm --workspace=apps/mobile run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build": "npm --workspace=apps/mobile run build && npm --workspace=apps/web run build",
+    "build:mobile": "npm --workspace=apps/mobile run build",
+    "build:web": "npm --workspace=apps/web run build",
+    "seed": "node --experimental-strip-types apps/server/src/seed-cli.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "lucide-react": "^1.96.0",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
