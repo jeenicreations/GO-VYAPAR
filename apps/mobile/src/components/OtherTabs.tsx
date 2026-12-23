@@ -25,6 +25,11 @@ export function PersonalPunchView({
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
+    if (!employeeId) {
+      setDayRec(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api<{ days: AttendanceDayRecord[] }>(`/api/employees/${employeeId}/attendance?month=${date.slice(0, 7)}`);
@@ -37,6 +42,17 @@ export function PersonalPunchView({
   };
 
   useEffect(() => { load(); }, [employeeId, date]);
+
+  if (!employeeId) {
+    return (
+      <div className="card" style={{ textAlign: 'center', padding: 24 }}>
+        <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 6 }}>No personal employee profile linked</div>
+        <div style={{ fontSize: 12.5, color: '#5C6B82' }}>
+          Tap the hand icon again to return to Staff, and add employees to start tracking attendance.
+        </div>
+      </div>
+    );
+  }
 
   const lastPunch = dayRec?.punches.length ? dayRec.punches[dayRec.punches.length - 1] : null;
   const isPunchedIn = Boolean(lastPunch && !lastPunch.outTime);

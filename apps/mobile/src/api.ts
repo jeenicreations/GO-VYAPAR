@@ -1,3 +1,5 @@
+import { handleLocalApi, handleLocalBinary } from './local-backend';
+
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
 let authToken: string | null = null;
@@ -28,7 +30,30 @@ export function getToken(): string | null {
   return authToken;
 }
 
+let remoteCheckPromise: Promise<boolean> | null = null;
+
+async function hasRemoteApi(): Promise<boolean> {
+  if (API_BASE) return true;
+  if (!remoteCheckPromise) {
+    remoteCheckPromise = (async () => {
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store' });
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) return false;
+        const data = (await res.json()) as { ok?: boolean };
+        return Boolean(data && data.ok);
+      } catch {
+        return false;
+      }
+    })();
+  }
+  return remoteCheckPromise;
+}
+
 export async function api<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
+  if (!(await hasRemoteApi())) {
+    return handleLocalApi<T>(path, options);
+  }
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...((options.headers as Record<string, string>) || {}),
@@ -50,6 +75,9 @@ export async function api<T = unknown>(path: string, options: RequestInit = {}):
 }
 
 export async function fetchBinaryBlob(path: string, options: RequestInit = {}): Promise<{ blob: Blob; filename: string }> {
+  if (!(await hasRemoteApi())) {
+    return handleLocalBinary(path, options);
+  }
   const headers: Record<string, string> = {
     ...((options.headers as Record<string, string>) || {}),
   };
